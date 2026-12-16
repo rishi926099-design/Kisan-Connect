@@ -1,21 +1,26 @@
-const { Pool } = require("pg");
-require("dotenv").config();
+const mongoose = require("mongoose");
 
-const pool = new Pool({
-    connectionString: process.env.DATABASE_URL,
-    ssl: {
-        rejectUnauthorized: false
+const connectDB = async () => {
+    try {
+        if (!process.env.MONGO_URL) {
+            throw new Error("MONGO_URL is missing in .env");
+        }
+
+        const conn = await mongoose.connect(
+            process.env.MONGO_URL,
+            {
+                dbName: "kisan_connect"
+            }
+        );
+
+        console.log("MongoDB Connected Successfully!");
+        console.log(`Database Host: ${conn.connection.host}`);
+        console.log(`Database Name: ${conn.connection.name}`);
+
+    } catch (error) {
+        console.error("MongoDB Connection Error:", error.message);
+        process.exit(1);
     }
-});
+};
 
-pool.query("SELECT NOW()")
-    .then((result) => {
-        console.log("✅ PostgreSQL Connected Successfully!");
-        console.log("Database Time:", result.rows[0].now);
-    })
-    .catch((error) => {
-        console.error("❌ Database Connection Failed!");
-        console.error(error.message);
-    });
-
-module.exports = pool;
+module.exports = connectDB;
